@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Almoatasim Hasanain — QA Engineer</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #f8f6f1;
+  --ink: #111010;
+  --mid: #6b6660;
+  --accent: #c9a84c;
+  --accent-light: rgba(201,168,76,0.12);
+  --line: rgba(17,16,16,0.1);
+  --white: #ffffff;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Outfit', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* ── CURSOR ── */
+.cur {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  mix-blend-mode: multiply;
+}
+.cur-dot {
+  width: 8px; height: 8px;
+  background: var(--ink);
+  border-radius: 50%;
+  position: fixed;
+  top: -4px; left: -4px;
+  transition: transform .1s;
+}
+.cur-ring {
+  width: 36px; height: 36px;
+  border: 1px solid rgba(17,16,16,0.3);
+  border-radius: 50%;
+  position: fixed;
+  top: -18px; left: -18px;
+  transition: transform .5s cubic-bezier(.23,1,.32,1), width .3s, height .3s, border-color .3s;
+}
+body:has(a:hover) .cur-ring,
+body:has(button:hover) .cur-ring {
+  width: 56px; height: 56px;
+  top: -28px; left: -28px;
+  border-color: var(--accent);
+}
+
+/* ── LOADER ── */
+#loader {
+  position: fixed;
+  inset: 0;
+  background: var(--ink);
+  z-index: 9998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity .6s ease, visibility .6s;
+}
+#loader.done { opacity: 0; visibility: hidden; }
+.loader-text {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  color: var(--bg);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  overflow: hidden;
+}
+.loader-text span {
+  display: inline-block;
+  animation: loaderReveal 1.4s cubic-bezier(.77,0,.18,1) forwards;
+  opacity: 0;
+  transform: translateY(100%);
+}
+@keyframes loaderReveal {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 28px 56px;
+  mix-blend-mode: normal;
+}
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: .95rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink);
+  text-decoration: none;
+  opacity: 0;
+  animation: fadeIn .8s 1.8s forwards;
+}
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  opacity: 0;
+  animation: fadeIn .8s 1.8s forwards;
+}
+.nav-right a {
+  font-size: .78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mid);
+  text-decoration: none;
+  position: relative;
+  transition: color .25s;
+}
+.nav-right a::after {
+  content: '';
+  position: absolute;
+  bottom: -2px; left: 0;
+  width: 0; height: 1px;
+  background: var(--accent);
+  transition: width .3s ease;
+}
+.nav-right a:hover { color: var(--ink); }
+.nav-right a:hover::after { width: 100%; }
+
+.nav-cta {
+  font-size: .78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--white);
+  background: var(--ink);
+  padding: 10px 22px;
+  border-radius: 100px;
+  text-decoration: none;
+  transition: background .25s, transform .2s;
+}
+.nav-cta:hover { background: var(--accent); transform: translateY(-1px); }
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 56px 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-bg-line {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 1px;
+  background: var(--line);
+}
+.hero-bg-line:nth-child(1) { left: 25%; }
+.hero-bg-line:nth-child(2) { left: 50%; }
+.hero-bg-line:nth-child(3) { left: 75%; }
+
+.hero-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 32px;
+  opacity: 0;
+  animation: fadeUp .8s 2s forwards;
+}
+.hero-eyebrow-line { width: 40px; height: 1px; background: var(--accent); }
+.hero-eyebrow span {
+  font-size: .75rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--mid);
+}
+.avail-dot {
+  width: 7px; height: 7px;
+  background: #3ecf6e;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 6px;
+  animation: breathe 2.5s ease infinite;
+}
+@keyframes breathe {
+  0%,100% { box-shadow: 0 0 0 0 rgba(62,207,110,.5); }
+  50% { box-shadow: 0 0 0 5px rgba(62,207,110,0); }
+}
+
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(4rem, 9vw, 9rem);
+  font-weight: 700;
+  line-height: .92;
+  letter-spacing: -0.02em;
+  max-width: 900px;
+  opacity: 0;
+  animation: fadeUp .9s 2.1s forwards;
+}
+.hero-title em {
+  font-style: italic;
+  color: var(--accent);
+}
+
+.hero-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 56px;
+  opacity: 0;
+  animation: fadeUp .8s 2.3s forwards;
+}
+.hero-desc {
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--mid);
+  max-width: 380px;
+}
+.hero-stats {
+  display: flex;
+  gap: 48px;
+}
+.hero-stat { text-align: right; }
+.hero-stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.4rem;
+  line-height: 1;
+  color: var(--ink);
+}
+.hero-stat-label {
+  font-size: .72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mid);
+  margin-top: 4px;
+}
+
+.scroll-hint {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: 0;
+  animation: fadeIn 1s 2.8s forwards;
+}
+.scroll-hint span {
+  font-size: .65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--mid);
+}
+.scroll-line {
+  width: 1px; height: 48px;
+  background: linear-gradient(to bottom, var(--accent), transparent);
+  animation: scrollDrop 1.8s ease infinite;
+}
+@keyframes scrollDrop {
+  0% { transform: scaleY(0); transform-origin: top; opacity: 1; }
+  50% { transform: scaleY(1); transform-origin: top; opacity: 1; }
+  51% { transform: scaleY(1); transform-origin: bottom; }
+  100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+}
+
+/* ── DIVIDER ── */
+.divider {
+  height: 1px;
+  background: var(--line);
+  margin: 0 56px;
+}
+
+/* ── ABOUT ── */
+.about {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 0;
+  border-bottom: 1px solid var(--line);
+}
+.about-left {
+  padding: 80px 56px;
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.section-label {
+  font-size: .72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--mid);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.section-label::before {
+  content: '';
+  width: 20px; height: 1px;
+  background: var(--accent);
+}
+.about-index {
+  font-family: 'Playfair Display', serif;
+  font-size: 5rem;
+  color: rgba(17,16,16,0.06);
+  line-height: 1;
+  margin-top: auto;
+  margin-bottom: -8px;
+}
+.about-right {
+  padding: 80px 56px;
+}
+.about-right h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  margin-bottom: 28px;
+}
+.about-right h2 em { font-style: italic; color: var(--accent); }
+.about-right p {
+  font-size: .975rem;
+  line-height: 1.85;
+  color: var(--mid);
+  margin-bottom: 16px;
+  max-width: 540px;
+}
+.about-right p strong { color: var(--ink); font-weight: 500; }
+.edu-row {
+  display: flex;
+  gap: 24px;
+  margin-top: 40px;
+  padding-top: 40px;
+  border-top: 1px solid var(--line);
+}
+.edu-item { flex: 1; }
+.edu-item-label {
+  font-size: .7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--mid);
+  margin-bottom: 6px;
+}
+.edu-item-value {
+  font-size: .9rem;
+  font-weight: 500;
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+/* ── SKILLS ── */
+.skills-section {
+  border-bottom: 1px solid var(--line);
+}
+.skills-header {
+  padding: 60px 56px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.skills-header h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  font-weight: 700;
+}
+.skills-header h2 em { font-style: italic; color: var(--accent); }
+.skills-count {
+  font-size: .78rem;
+  letter-spacing: 0.1em;
+  color: var(--mid);
+}
+.skills-table { }
+.skill-row {
+  display: flex;
+  align-items: center;
+  padding: 22px 56px;
+  border-bottom: 1px solid var(--line);
+  cursor: default;
+  position: relative;
+  overflow: hidden;
+  transition: padding-left .4s cubic-bezier(.23,1,.32,1);
+}
+.skill-row::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 0;
+  background: var(--accent-light);
+  transition: width .4s cubic-bezier(.23,1,.32,1);
+}
+.skill-row:hover { padding-left: 72px; }
+.skill-row:hover::before { width: 100%; }
+
+.skill-num {
+  font-family: 'Playfair Display', serif;
+  font-size: .75rem;
+  color: var(--mid);
+  width: 40px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 1;
+}
+.skill-name {
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--ink);
+  flex: 1;
+  position: relative;
+  z-index: 1;
+}
+.skill-category {
+  font-size: .72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mid);
+  position: relative;
+  z-index: 1;
+}
+.skill-arrow {
+  margin-left: 24px;
+  color: var(--accent);
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: opacity .3s, transform .3s;
+  position: relative;
+  z-index: 1;
+  font-size: 1.1rem;
+}
+.skill-row:hover .skill-arrow { opacity: 1; transform: translateX(0); }
+
+/* ── PROJECTS ── */
+.projects-section {
+  border-bottom: 1px solid var(--line);
+}
+.projects-header {
+  padding: 60px 56px 40px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.projects-header h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  font-weight: 700;
+}
+.projects-header h2 em { font-style: italic; color: var(--accent); }
+.projects-header p {
+  font-size: .85rem;
+  color: var(--mid);
+  max-width: 240px;
+  text-align: right;
+  line-height: 1.6;
+}
+
+.project-row {
+  display: grid;
+  grid-template-columns: 60px 1fr auto;
+  align-items: center;
+  gap: 32px;
+  padding: 36px 56px;
+  border-bottom: 1px solid var(--line);
+  cursor: default;
+  position: relative;
+  overflow: hidden;
+  transition: all .4s cubic-bezier(.23,1,.32,1);
+}
+.project-row::after {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transition: transform .4s cubic-bezier(.23,1,.32,1);
+  transform-origin: bottom;
+}
+.project-row:hover { background: var(--white); padding-left: 68px; }
+.project-row:hover::after { transform: scaleY(1); }
+
+.project-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.4rem;
+  color: rgba(17,16,16,.15);
+  font-style: italic;
+}
+.project-info { }
+.project-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+  transition: color .3s;
+}
+.project-row:hover .project-title { color: var(--accent); }
+.project-desc {
+  font-size: .85rem;
+  color: var(--mid);
+  line-height: 1.5;
+}
+.project-tags-wrap { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.project-tag-minimal {
+  font-size: .68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mid);
+  border: 1px solid var(--line);
+  padding: 4px 12px;
+  border-radius: 100px;
+  white-space: nowrap;
+  transition: border-color .3s, color .3s;
+}
+.project-row:hover .project-tag-minimal { border-color: var(--accent); color: var(--accent); }
+
+/* ── TESTIMONIALS ── */
+.testimonials-section {
+  border-bottom: 1px solid var(--line);
+}
+.testimonials-header {
+  padding: 60px 56px 40px;
+  border-bottom: 1px solid var(--line);
+}
+.testimonials-header h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  font-weight: 700;
+}
+.testimonials-header h2 em { font-style: italic; color: var(--accent); }
+
+.testimonials-scroll {
+  display: flex;
+  gap: 1px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  background: var(--line);
+}
+.testimonials-scroll::-webkit-scrollbar { display: none; }
+
+.testimonial-col {
+  background: var(--bg);
+  padding: 44px 40px;
+  min-width: 320px;
+  flex-shrink: 0;
+  transition: background .3s;
+  position: relative;
+}
+.testimonial-col:hover { background: var(--white); }
+
+.t-quote {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.5rem;
+  color: var(--accent);
+  line-height: .7;
+  margin-bottom: 20px;
+  display: block;
+}
+.t-text {
+  font-size: .9rem;
+  line-height: 1.75;
+  color: var(--mid);
+  font-style: italic;
+  margin-bottom: 28px;
+}
+.t-author {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.t-avatar {
+  width: 32px; height: 32px;
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Playfair Display', serif;
+  font-size: .8rem;
+  flex-shrink: 0;
+}
+.t-name { font-size: .85rem; font-weight: 500; }
+.t-role { font-size: .72rem; color: var(--mid); margin-top: 1px; letter-spacing: 0.05em; }
+
+.scroll-indicator {
+  padding: 16px 56px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+}
+.scroll-indicator span {
+  font-size: .7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--mid);
+}
+.scroll-dots { display: flex; gap: 6px; }
+.sdot {
+  width: 20px; height: 2px;
+  background: var(--line);
+  border-radius: 2px;
+  transition: background .3s;
+}
+.sdot.active { background: var(--accent); }
+
+/* ── CTA ── */
+.cta-section {
+  padding: 120px 56px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+}
+.cta-left h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  font-weight: 700;
+  line-height: .95;
+  letter-spacing: -0.02em;
+}
+.cta-left h2 em { font-style: italic; color: var(--accent); }
+.cta-right { }
+.cta-right p {
+  font-size: 1rem;
+  line-height: 1.8;
+  color: var(--mid);
+  margin-bottom: 40px;
+}
+.cta-actions { display: flex; gap: 16px; align-items: center; }
+.btn-dark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--ink);
+  color: var(--white);
+  padding: 16px 32px;
+  border-radius: 100px;
+  font-size: .85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background .25s, transform .2s;
+}
+.btn-dark:hover { background: var(--accent); transform: translateY(-2px); }
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  padding: 16px 28px;
+  border-radius: 100px;
+  font-size: .85rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: border-color .25s;
+}
+.btn-outline:hover { border-color: var(--ink); }
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid var(--line);
+  padding: 28px 56px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.footer-copy { font-size: .75rem; color: var(--mid); }
+.footer-name {
+  font-family: 'Playfair Display', serif;
+  font-size: .95rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ── REVEAL ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity .9s ease, transform .9s ease;
+}
+.reveal.visible { opacity: 1; transform: none; }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 860px) {
+  nav { padding: 20px 24px; }
+  .nav-right a { display: none; }
+  .hero { padding: 0 24px 60px; }
+  .hero-bg-line { display: none; }
+  .hero-bottom { flex-direction: column; align-items: flex-start; gap: 32px; }
+  .hero-stats { flex-wrap: wrap; gap: 24px; }
+  .divider, section { margin-left: 0; margin-right: 0; }
+  .about { grid-template-columns: 1fr; }
+  .about-left { padding: 40px 24px; border-right: none; border-bottom: 1px solid var(--line); }
+  .about-right { padding: 40px 24px; }
+  .skills-header, .skills-table .skill-row { padding-left: 24px; padding-right: 24px; }
+  .projects-header { padding: 40px 24px; flex-direction: column; align-items: flex-start; gap: 16px; }
+  .projects-header p { text-align: left; }
+  .project-row { padding: 24px; grid-template-columns: 40px 1fr; }
+  .project-tags-wrap { grid-column: 1 / -1; justify-content: flex-start; }
+  .testimonials-header { padding: 40px 24px; }
+  .scroll-indicator { padding: 16px 24px; }
+  .cta-section { grid-template-columns: 1fr; gap: 40px; padding: 80px 24px; }
+  footer { padding: 24px; flex-direction: column; gap: 12px; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-text">
+    <span style="animation-delay:.1s">A</span>
+    <span style="animation-delay:.18s">L</span>
+    <span style="animation-delay:.26s">M</span>
+    <span style="animation-delay:.34s">O</span>
+    <span style="animation-delay:.42s">A</span>
+    <span style="animation-delay:.5s">T</span>
+    <span style="animation-delay:.58s">A</span>
+    <span style="animation-delay:.66s">S</span>
+    <span style="animation-delay:.74s">I</span>
+    <span style="animation-delay:.82s">M</span>
+  </div>
+</div>
+
+<!-- CURSOR -->
+<div class="cur">
+  <div class="cur-dot" id="curDot"></div>
+  <div class="cur-ring" id="curRing"></div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Almoatasim</a>
+  <div class="nav-right">
+    <a href="#about">About</a>
+    <a href="#skills">Skills</a>
+    <a href="#projects">Projects</a>
+    <a href="#contact">Contact</a>
+    <a href="https://wa.me/201060058378" class="nav-cta">Hire Me</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg-line"></div>
+  <div class="hero-bg-line"></div>
+  <div class="hero-bg-line"></div>
+
+  <div class="hero-eyebrow">
+    <div class="hero-eyebrow-line"></div>
+    <span><span class="avail-dot"></span>Available for projects</span>
+  </div>
+
+  <h1 class="hero-title">
+    I find what<br><em>others miss</em>
+  </h1>
+
+  <div class="hero-bottom">
+    <p class="hero-desc">
+      Junior Software QA Engineer & Computer Engineer. I combine engineering logic with testing precision to deliver almost bug-free experiences.
+    </p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-num">6+</div>
+        <div class="hero-stat-label">Projects</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">150+</div>
+        <div class="hero-stat-label">Bugs Found</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">500+</div>
+        <div class="hero-stat-label">Test Cases</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about reveal">
+    <div class="about-left">
+      <div class="section-label">About</div>
+      <div class="about-index">01</div>
+    </div>
+    <div class="about-right">
+      <h2>Almoatasim<br><em>Hasanain</em></h2>
+      <p>A Computer Engineer dedicated to Software Quality Assurance. I bridge the gap between complex engineering logic and seamless user experience.</p>
+      <p>As a Junior QA Engineer, <strong>I don't just look for bugs — I analyze systems to prevent them,</strong> ensuring every product is bulletproof and production-ready.</p>
+      <div class="edu-row">
+        <div class="edu-item">
+          <div class="edu-item-label">Degree</div>
+          <div class="edu-item-value">B.Sc. Computer Engineering</div>
+        </div>
+        <div class="edu-item">
+          <div class="edu-item-label">Membership</div>
+          <div class="edu-item-value">Egypt Engineers Syndicate</div>
+        </div>
+        <div class="edu-item">
+          <div class="edu-item-label">Status</div>
+          <div class="edu-item-value" style="color:#3ecf6e">● Available</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills" class="skills-section">
+  <div class="skills-header reveal">
+    <h2>My <em>Toolkit</em></h2>
+    <span class="skills-count">10 Tools & Technologies</span>
+  </div>
+  <div class="skills-table reveal">
+    <div class="skill-row">
+      <span class="skill-num">01</span>
+      <span class="skill-name">Selenium</span>
+      <span class="skill-category">Web Automation</span>
+      <span class="skill-arrow">→</span>
+    </div>
+    <div class="skill-row">
+      <span class="skill-num">02</span>
+      <span class="skill-name">Postman & Newman</span>
+      <span class="skill-category">API Testing</span>
+      <span class="skill-arrow">→</span>
+    </div>
+    <div class="skill-row">
+      <span class="skill-num">03</span>
+      <span class="skill-name">Jira</span>
+      <span class="skill-category">Bug Tracking</span>
+      <span class="skill-arrow">→</span>
+    </div>
+    <div class="skill-row">
+      <span class="skill-num">04</span>
+      <span class="skill-name">PyTest</span>
+      <span class="skill-category">Test Framework</span>
+      <span class="skill-arrow">→</span>
+    </div>
+    <div class="skill-row">
+      <span class="skill-num">05</span>
+      <span class="skill-name">SQL</span>
+      <span class="skill-category">Database Testing</span>
+      <span class="skill-arrow">→</span>
+    </div>
+    <div class="skill-row">
+      <span class="skill-num">06</span>
+      <span class="skill-name">Jenkins</span>
+      <span class="skill-category">CI / CD</span>
+      <span class="skill-arrow">→</span>
+    </div>
+    <div class="skill-row">
+      <span class="skill-num">07</span>
+      <span class="skill-name">Appium</span>
+      <span class="skill-category">Mobile Testing</span>
+      <span class="skill-arrow">→</span>
+    </div>
+    <div class="skill-row">
+      <span class="skill-num">08</span>
+      <span class="skill-name">JMeter</span>
+      <span class="skill-category">Performance Testing</span>
+      <span class="skill-arrow">→</span>
+    </div>
+    <div class="skill-row">
+      <span class="skill-num">09</span>
+      <span class="skill-name">Applitools</span>
+      <span class="skill-category">Visual Testing</span>
+      <span class="skill-arrow">→</span>
+    </div>
+    <div class="skill-row">
+      <span class="skill-num">10</span>
+      <span class="skill-name">Git</span>
+      <span class="skill-category">Version Control</span>
+      <span class="skill-arrow">→</span>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects" class="projects-section">
+  <div class="projects-header reveal">
+    <h2>Featured <em>Projects</em></h2>
+    <p>End-to-end QA across web, mobile, API, and database layers.</p>
+  </div>
+  <div class="reveal">
+    <div class="project-row">
+      <span class="project-num">01</span>
+      <div class="project-info">
+        <div class="project-title">Full QA Life Cycle</div>
+        <div class="project-desc">End-to-end testing for a global e-commerce shop — from planning to closure.</div>
+      </div>
+      <div class="project-tags-wrap">
+        <span class="project-tag-minimal">Selenium</span>
+        <span class="project-tag-minimal">Jira</span>
+      </div>
+    </div>
+    <div class="project-row">
+      <span class="project-num">02</span>
+      <div class="project-info">
+        <div class="project-title">API Security</div>
+        <div class="project-desc">Stress testing & security validation for a fintech platform under real load.</div>
+      </div>
+      <div class="project-tags-wrap">
+        <span class="project-tag-minimal">Postman</span>
+        <span class="project-tag-minimal">Newman</span>
+      </div>
+    </div>
+    <div class="project-row">
+      <span class="project-num">03</span>
+      <div class="project-info">
+        <div class="project-title">Performance Analysis</div>
+        <div class="project-desc">Load simulation for 10,000+ concurrent users to find bottlenecks.</div>
+      </div>
+      <div class="project-tags-wrap">
+        <span class="project-tag-minimal">JMeter</span>
+      </div>
+    </div>
+    <div class="project-row">
+      <span class="project-num">04</span>
+      <div class="project-info">
+        <div class="project-title">App Automation</div>
+        <div class="project-desc">Android & iOS UX and functionality testing through automated suites.</div>
+      </div>
+      <div class="project-tags-wrap">
+        <span class="project-tag-minimal">Appium</span>
+      </div>
+    </div>
+    <div class="project-row">
+      <span class="project-num">05</span>
+      <div class="project-info">
+        <div class="project-title">Visual Testing</div>
+        <div class="project-desc">Pixel-perfect UI validation across browsers using AI-powered diffing.</div>
+      </div>
+      <div class="project-tags-wrap">
+        <span class="project-tag-minimal">Applitools</span>
+      </div>
+    </div>
+    <div class="project-row">
+      <span class="project-num">06</span>
+      <div class="project-info">
+        <div class="project-title">Database Testing</div>
+        <div class="project-desc">Ensuring data integrity, relational accuracy, and query performance.</div>
+      </div>
+      <div class="project-tags-wrap">
+        <span class="project-tag-minimal">SQL Server</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="feedback" class="testimonials-section">
+  <div class="testimonials-header reveal">
+    <div class="section-label" style="margin-bottom:16px">What They Say</div>
+    <h2>Client <em>Feedback</em></h2>
+  </div>
+  <div class="testimonials-scroll reveal" id="tScroll">
+    <div class="testimonial-col">
+      <span class="t-quote">"</span>
+      <p class="t-text">Almost I didn't meet someone with this critical thinking & planning for the test with this mindset.</p>
+      <div class="t-author">
+        <div class="t-avatar">J</div>
+        <div><div class="t-name">John</div><div class="t-role">CEO</div></div>
+      </div>
+    </div>
+    <div class="testimonial-col">
+      <span class="t-quote">"</span>
+      <p class="t-text">Great at test cases thinking — a very analytical and structured approach to quality.</p>
+      <div class="t-author">
+        <div class="t-avatar">O</div>
+        <div><div class="t-name">Omar</div><div class="t-role">Developer</div></div>
+      </div>
+    </div>
+    <div class="testimonial-col">
+      <span class="t-quote">"</span>
+      <p class="t-text">An orient detailed person with critical thinking. Very impressed with the quality delivered.</p>
+      <div class="t-author">
+        <div class="t-avatar">B</div>
+        <div><div class="t-name">Badawy</div><div class="t-role">QA Engineer</div></div>
+      </div>
+    </div>
+    <div class="testimonial-col">
+      <span class="t-quote">"</span>
+      <p class="t-text">Great attitude & planning. Brings structure and reliability to every project he touches.</p>
+      <div class="t-author">
+        <div class="t-avatar">A</div>
+        <div><div class="t-name">Ahmed Maher</div><div class="t-role">Front End Dev</div></div>
+      </div>
+    </div>
+    <div class="testimonial-col">
+      <span class="t-quote">"</span>
+      <p class="t-text">مهندس شاطر وعنده دقة ملاحظة ممتازة. يستحق الثقة في أي مشروع.</p>
+      <div class="t-author">
+        <div class="t-avatar">أ</div>
+        <div><div class="t-name">أحمد</div><div class="t-role">Project Manager</div></div>
+      </div>
+    </div>
+    <div class="testimonial-col">
+      <span class="t-quote">"</span>
+      <p class="t-text">Saved us weeks of work with automation. The ROI on his testing work was remarkable.</p>
+      <div class="t-author">
+        <div class="t-avatar">S</div>
+        <div><div class="t-name">Sara</div><div class="t-role">Developer</div></div>
+      </div>
+    </div>
+    <div class="testimonial-col">
+      <span class="t-quote">"</span>
+      <p class="t-text">التزام احترافي بالوقت والجودة. من أفضل المهندسين اللي تعاملت معاهم.</p>
+      <div class="t-author">
+        <div class="t-avatar">م</div>
+        <div><div class="t-name">محمود</div><div class="t-role">Client</div></div>
+      </div>
+    </div>
+    <div class="testimonial-col">
+      <span class="t-quote">"</span>
+      <p class="t-text">Highly recommend for complex QA tasks. Exceptional at uncovering hidden edge cases.</p>
+      <div class="t-author">
+        <div class="t-avatar">A</div>
+        <div><div class="t-name">Alex</div><div class="t-role">CTO</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-indicator">
+    <span>Scroll to explore</span>
+    <div class="scroll-dots" id="dots"></div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="contact" class="cta-section reveal">
+  <div class="cta-left">
+    <h2>Ready for<br><em>bulletproof</em><br>software?</h2>
+  </div>
+  <div class="cta-right">
+    <p>Have a product that needs a critical eye? Whether it's web, mobile, API, or database — I'll make it production-ready.</p>
+    <div class="cta-actions">
+      <a href="https://wa.me/201060058378" class="btn-dark">Start a Project →</a>
+      <a href="cv.pdf" class="btn-outline">Download CV</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-copy">© 2026 Almoatasim Hasanain. Quality is an Engineering discipline.</span>
+  <span class="footer-name">ALM.</span>
+</footer>
+
+<script>
+// ── LOADER ──
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('loader').classList.add('done'), 1400);
+});
+
+// ── CURSOR ──
+const dot = document.getElementById('curDot');
+const ring = document.getElementById('curRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  dot.style.transform = `translate(${mx}px,${my}px)`;
+});
+
+(function animRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  ring.style.transform = `translate(${rx}px,${ry}px)`;
+  requestAnimationFrame(animRing);
+})();
+
+// ── SCROLL REVEAL ──
+const reveals = document.querySelectorAll('.reveal');
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      setTimeout(() => e.target.classList.add('visible'), i * 60);
+      revealObs.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.08 });
+reveals.forEach(el => revealObs.observe(el));
+
+// ── TESTIMONIALS DOTS ──
+const scroll = document.getElementById('tScroll');
+const dotsWrap = document.getElementById('dots');
+const cols = scroll.querySelectorAll('.testimonial-col');
+const total = Math.ceil(cols.length / 2);
+
+for (let i = 0; i < total; i++) {
+  const d = document.createElement('div');
+  d.className = 'sdot' + (i === 0 ? ' active' : '');
+  dotsWrap.appendChild(d);
+}
+
+scroll.addEventListener('scroll', () => {
+  const progress = scroll.scrollLeft / (scroll.scrollWidth - scroll.clientWidth);
+  const active = Math.round(progress * (total - 1));
+  dotsWrap.querySelectorAll('.sdot').forEach((d, i) => {
+    d.classList.toggle('active', i === active);
+  });
+});
+</script>
+</body>
+</html>
